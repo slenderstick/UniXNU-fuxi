@@ -57,7 +57,7 @@ jobs:
           submodules: recursive
       - uses: actions/checkout@v4
         with:
-          repository: Mrioosts/uefi-fuxi
+          repository: slenderstick/uefi-fuxi
           path: uefi-fuxi
           submodules: recursive
       - name: tools
@@ -110,7 +110,7 @@ jobs:
               raise SystemExit('Set repository secret FUXI_A740_ZAP_MBN_B64 to the base64-encoded Xiaomi 13 a740_zap.mbn.')
           blob = base64.b64decode(raw_b64)
           expected_bytes = 12088
-          expected_sha = '4d6dc27cd353e5833e18c7566e0d7f8d91e2357eb99dac1ff4915d7a581ed587'
+          expected_sha = '2015e9bb81b1f6efed11fdab0a5884b3f308ca41d50f4315e3ed2e36ee5e57f1'
           actual_sha = hashlib.sha256(blob).hexdigest()
           if len(blob) != expected_bytes or actual_sha != expected_sha:
               raise SystemExit(f'FUXI_A740_ZAP_MBN_B64 mismatch: got {len(blob)} bytes sha256={actual_sha}, want {expected_bytes} bytes sha256={expected_sha}')
@@ -303,7 +303,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: UniXNU/out/fuxi/${{ inputs.os }}/fuxi/fuxi-root/fuxi-data.dbr
-          key: fuxi-data-seed-${{ inputs.os }}-119gib-v1
+          key: fuxi-data-seed-${{ inputs.os }}-80gib-v1
       - name: data seed
         if: ${{ !inputs.root_image_only }}
         working-directory: UniXNU-fuxi
@@ -317,7 +317,7 @@ jobs:
             --os "${{ inputs.os }}" \
             --output "$data_dir/fuxi-data.dbr" \
             --report "$data_dir/fuxi-data.json" \
-            --gib 119 \
+            --gib 80 \
             --reuse \
             --skip-setup \
             --update-defconfig configs/fuxi_defconfig \
