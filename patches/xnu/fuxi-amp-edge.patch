@@ -110,7 +110,33 @@ diff --git a/makedefs/MakeInc.def b/makedefs/MakeInc.def
  COMPONENT_IMPORT_LIST = $(filter-out $(COMPONENT),$(COMPONENT_LIST))
  
 -MACHINE_FLAGS_ARM64_BCM2837 = -DARM64_BOARD_CONFIG_BCM2837
-+MACHINE_FLAGS_ARM64_BCM2837 = -DARM64_BOARD_CONFIG_BCM2837			-march=armv8.3-a
++MACHINE_FLAGS_ARM64_BCM2837 = -DARM64_BOARD_CONFIG_BCM2837			-mcpu=apple-a14
  MACHINE_FLAGS_ARM64_T8101 = -DARM64_BOARD_CONFIG_T8101			-mcpu=apple-a14
  MACHINE_FLAGS_ARM64_T8103 = -DARM64_BOARD_CONFIG_T8103                  -mcpu=apple-a14
  MACHINE_FLAGS_ARM64_T6000 = -DARM64_BOARD_CONFIG_T6000			-mcpu=apple-a14
+@@ -469,10 +469,10 @@ else
+ CFLAGS_KERNEL   = -mkernel
+ endif
+ 
+-CFLAGS_ARM64	= -Darm64 -DARM64 -D__ARM64__ -DLP64 -DPAGE_SIZE_FIXED -DVM_KERNEL_LINK_ADDRESS=$(ARM64_LINK_ADDR) \
+-				$(ARM64_EXTRA_BUILD_FLAGS) -mno-implicit-sme -momit-leaf-frame-pointer -fno-strict-aliasing -D__API__=v4 $(CFLAGS_KERNEL)
++CFLAGS_ARM64	= -march=armv8.3-a -Darm64 -DARM64 -D__ARM64__ -DLP64 -DPAGE_SIZE_FIXED -DVM_KERNEL_LINK_ADDRESS=$(ARM64_LINK_ADDR) \
++				$(ARM64_EXTRA_BUILD_FLAGS) -mno-implicit-sme -momit-leaf-frame-pointer -fno-strict-aliasing -D__API__=v4 $(CFLAGS_KERNEL)
+ 
+-CXXFLAGS_ARM64  = $(ARM64_EXTRA_BUILD_FLAGS)
++CXXFLAGS_ARM64  = -march=armv8.3-a $(ARM64_EXTRA_BUILD_FLAGS)
+ 
+ CFLAGS_RELEASEX86_64 = -O2
+ CFLAGS_DEVELOPMENTX86_64 = -O2
+diff --git a/libkern/os/atomic_private.h b/libkern/os/atomic_private.h
+--- a/libkern/os/atomic_private.h
++++ b/libkern/os/atomic_private.h
+@@ -148,7 +148,7 @@
+  * @discussion
+  * OS_ATOMIC_USE_LLSC implies OS_ATOMIC_HAS_LLSC.
+  */
+-#if defined(__arm64__) && defined(__ARM_ARCH_8_2__)
++#if defined(__arm64__) && (defined(__ARM_ARCH_8_2__) || defined(__ARM_FEATURE_ATOMICS) || defined(ARM64_BOARD_CONFIG_BCM2837))
+ #define OS_ATOMIC_USE_LLSC  0
+ #else
+ #define OS_ATOMIC_USE_LLSC  OS_ATOMIC_HAS_LLSC
