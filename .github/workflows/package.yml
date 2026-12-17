@@ -62,6 +62,9 @@ jobs:
           submodules: recursive
       - name: tools
         run: |
+          latest_xc=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$latest_xc" ]; then sudo xcode-select -s "$latest_xc"; fi
+          xcodebuild -version
           if [ "${{ inputs.root_image_only }}" = "true" ]; then
             brew install blacktop/tap/ipsw
             for t in aea hdiutil ipsw; do
