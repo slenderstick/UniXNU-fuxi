@@ -119,15 +119,65 @@ diff --git a/makedefs/MakeInc.def b/makedefs/MakeInc.def
  
  CFLAGS_RELEASEX86_64 = -O2
  CFLAGS_DEVELOPMENTX86_64 = -O2
-@@ -493,7 +493,7 @@ CFLAGS_DEBUGARM = -O0
- CFLAGS_PROFILEARM = -O2
+@@ -774,7 +774,7 @@ ifeq ($(PLATFORM),iPhoneOS)
+ # CFLAGS_DEVELOPMENT is folded into CFLAGS_KASAN. For the time being we leave this check here,
+ # as we work (independently) to both break the CFLAGS direct dependency and commonize the
+ # sanitizer runtimes.
+-UBSAN_MINIMAL_RUNTIME := DEVELOPMENT DEBUG
++UBSAN_MINIMAL_RUNTIME := DEBUG
+ ifneq ($(filter $(CURRENT_KERNEL_CONFIG), $(UBSAN_MINIMAL_RUNTIME)),)
  
- CFLAGS_RELEASEARM64 = -O2
--CFLAGS_DEVELOPMENTARM64 = -O2
-+CFLAGS_DEVELOPMENTARM64 = -Os
- CFLAGS_KASANARM64 = $(CFLAGS_DEVELOPMENTARM64)
- CFLAGS_DEBUGARM64 = -O0
- CFLAGS_SPTMARM64 = $(CFLAGS_DEVELOPMENTARM64)
+ # This is (unfortunately) intentional. Currently the "kasan" denylist, which folds both
+diff --git a/config/MASTER.arm64.bcm2837 b/config/MASTER.arm64.bcm2837
+--- a/config/MASTER.arm64.bcm2837
++++ b/config/MASTER.arm64.bcm2837
+@@ -47,11 +47,11 @@
+ #  MULTIPATH =      [ multipath mptcp ]
+ #  IOKIT_BASE =     [ iokit iokitcpp no_kernel_hid config_sleep ]
+ #  IOKIT_RELEASE =  [ IOKIT_BASE ]
+-#  IOKIT_DEV =      [ IOKIT_BASE iokitstats iotracking ]
++#  IOKIT_DEV =      [ IOKIT_BASE ]
+ #  IOKIT_DEBUG =    [ IOKIT_BASE iokitstats iotracking]
+ #  LIBKERN_BASE =   [ libkerncpp config_blocks config_kec_fips zlib crypto_sha2 config_img4 ]
+ #  LIBKERN_RELEASE =[ LIBKERN_BASE ]
+-#  LIBKERN_DEV =    [ LIBKERN_BASE iotracking ]
++#  LIBKERN_DEV =    [ LIBKERN_BASE ]
+ #  LIBKERN_DEBUG =  [ LIBKERN_BASE iotracking ]
+ 
+ #if SOC_IS_VIRTUALIZED
+@@ -63,7 +63,7 @@
+ 
+ #  PERF_DBG_BASE =  [ mach_kdp config_serial_kdp CPU_COUNTERS_BASE kperf PERF_EXTRAS_BASE ]
+ #  PERF_DBG_RELEASE=[ PERF_DBG_BASE ist_kdebug ]
+-#  PERF_DBG_DEV =   [ PERF_DBG_BASE config_dtrace lock_stats zleaks alternate_debugger sched_hygiene_debug config_debug_syscall_rejection config_iotrace PERF_EXTRAS_DEV config_memory_microstackshot ]
++#  PERF_DBG_DEV =   [ PERF_DBG_BASE config_dtrace zleaks alternate_debugger sched_hygiene_debug config_debug_syscall_rejection PERF_EXTRAS_DEV ]
+ #  PERF_DBG_DEBUG = [ PERF_DBG_BASE config_dtrace lock_stats zleaks alternate_debugger sched_hygiene_debug config_debug_syscall_rejection config_iotrace PERF_EXTRAS_DEBUG config_memory_microstackshot ]
+ #  PERF_DBG_KASAN = [ PERF_DBG_BASE config_dtrace lock_stats zleaks alternate_debugger config_debug_syscall_rejection config_iotrace PERF_EXTRAS_DEV config_memory_microstackshot ]
+ #if SOC_IS_VIRTUALIZED
+@@ -91,7 +91,7 @@
+ #endif /* MASTER_CONFIG_ENABLE_KERNEL_TAG && MASTER_CONFIG_ENABLE_SPTM */
+ #  VM_BASE =        [ vps_dynamic_prio vm_pressure_events jetsam freeze memorystatus config_code_decryption phantom_cache config_secluded_memory config_cs_validation_bitmap config_deferred_reclaim config_map_ranges VM_EXTRA ]
+ #  VM_RELEASE =     [ VM_BASE ]
+-#  VM_DEV =         [ VM_BASE dynamic_codesigning ubsan_minimal VM_EXTRA_DEV ]
++#  VM_DEV =         [ VM_BASE dynamic_codesigning VM_EXTRA_DEV ]
+ #  VM_DEBUG =       [ VM_BASE dynamic_codesigning ubsan_minimal VM_EXTRA_DEV ]
+ #  VM_KASAN =       [ VM_BASE dynamic_codesigning config_kasan config_ubsan config_kcov config_ksancov kernel_tagging kernel_tbi]
+ #  SECURITY_BASE =    [ config_macf config_audit kernel_integrity config_csr config_csr_from_dt config_secure_bsd_root config_supplemental_signatures second_static_trust_cache reslide_shared_cache ]
+diff --git a/osfmk/kern/zalloc.c b/osfmk/kern/zalloc.c
+--- a/osfmk/kern/zalloc.c
++++ b/osfmk/kern/zalloc.c
+@@ -10394,7 +10394,11 @@ zone_leaks(const char * zoneName, uint32_t nameLen, leak_site_proc proc)
+ 
+ 	zone_unlock(zone);
+ 
++#if IOTRACKING
+ 	zone_leaks_scan(array, count, (uint32_t)zone_elem_outer_size(zone), &found);
++#else
++	found = 0;
++#endif
+ 	assert(found <= count);
+ 
+ 	for (idx = 0; idx < count; idx++) {
 diff --git a/libkern/os/atomic_private.h b/libkern/os/atomic_private.h
 --- a/libkern/os/atomic_private.h
 +++ b/libkern/os/atomic_private.h
