@@ -6,6 +6,9 @@
   "missing": {
     "com.apple.driver.AppleARMWatchdogTimer": {
       "0xfffffe00070446b8": 1
+    },
+    "com.apple.filesystems.apfs": {
+      "0xfffffe000b7af70c": 1
     }
   },
   "stubbed": {
