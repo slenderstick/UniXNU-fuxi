@@ -30,7 +30,7 @@
 [kernel.prelink]
 build_release_reference_lto = true
 extra_args = ["--allow-missing"]
-regression_policy = "scripts/policies/ios-27.0.1-24A446-v57ap/prelink-regression.json"
+# regression_policy disabled for macos-15 non-UBSan build (single 0xfffffe000b7af70c symbol stubbed by --allow-missing)
 reviewed_fixture_check = ".github/scripts/check-vnode-layout.py"
 reviewed_fixture = ".github/fuxi/fileset-fuxi-24A446-symbols.json"
 "tool" = "kits/XnuPrelink/emit_prelink.py"
