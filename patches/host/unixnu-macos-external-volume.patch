@@ -1,0 +1,43 @@
+diff --git a/scripts/build-boot-runtime.py b/scripts/build-boot-runtime.py
+index 2afe6f0..73303d4 100644
+--- a/scripts/build-boot-runtime.py
++++ b/scripts/build-boot-runtime.py
+@@ -47,15 +47,16 @@ def os_mount(image, work):
+         if len(mounts) == 1:
+             yield mounts[0]
+             return
+-    mount = work / 'os-mount'
+-    mount.mkdir()
+-    attached = plistlib.loads(subprocess.check_output(['hdiutil', 'attach', '-readonly', '-nobrowse',
+-                                                       '-mountpoint', str(mount), '-plist', str(image)]))
+-    device = attached['system-entities'][0]['dev-entry']
+-    try:
+-        yield mount
+-    finally:
+-        run('hdiutil', 'detach', device)
++    with tempfile.TemporaryDirectory(prefix='unixnu-os-mount-') as mtd:
++        mount = Path(mtd) / 'os-mount'
++        mount.mkdir()
++        attached = plistlib.loads(subprocess.check_output(['hdiutil', 'attach', '-readonly', '-nobrowse',
++                                                           '-mountpoint', str(mount), '-plist', str(image)]))
++        device = attached['system-entities'][0]['dev-entry']
++        try:
++            yield mount
++        finally:
++            run('hdiutil', 'detach', device)
+ 
+ 
+ def checkout(path, pin):
+diff --git a/scripts/seed-data-grow.py b/scripts/seed-data-grow.py
+index 511647f..d7fe0d0 100755
+--- a/scripts/seed-data-grow.py
++++ b/scripts/seed-data-grow.py
+@@ -156,7 +156,7 @@ def main():
+     if target <= logical:
+         sys.exit(f'The seed already holds {logical // GIB} GiB; growing needs a larger size')
+     args.output.parent.mkdir(parents=True, exist_ok=True)
+-    with tempfile.TemporaryDirectory(prefix='data-grow-', dir=args.output.parent) as scratch:
++    with tempfile.TemporaryDirectory(prefix='data-grow-') as scratch:
+         raw = Path(scratch) / 'seed.raw'
+         with raw.open('wb') as handle:
+             handle.truncate(target)

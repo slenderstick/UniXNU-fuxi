@@ -120,16 +120,18 @@ def main() -> None:
 
         create_mib = 64 if args.gib is not None else args.mib
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix='fuxi-data-seed-', dir=args.output.parent) as td:
+        with tempfile.TemporaryDirectory(prefix='fuxi-data-seed-', dir=args.output.parent) as td, \
+             tempfile.TemporaryDirectory(prefix='fuxi-data-mnt-') as mtd:
             work = Path(td)
-            os_dev, os_mount = attach_os_readonly(os_dmg, work / 'os-mount')
+            mnt_work = Path(mtd)
+            os_dev, os_mount = attach_os_readonly(os_dmg, mnt_work / 'os-mount')
             try:
                 raw = work / 'seed.cdr'
                 subprocess.run([
                     'hdiutil', 'create', '-size', f'{create_mib}m', '-layout', 'NONE',
                     '-fs', 'APFS', '-volname', 'Data', '-type', 'UDTO', str(raw),
                 ], check=True)
-                data_mount = work / 'data-mount'
+                data_mount = mnt_work / 'data-mount'
                 data_mount.mkdir()
                 attached = plistlib.loads(subprocess.check_output([
                     'hdiutil', 'attach', '-nobrowse', '-owners', 'off',
